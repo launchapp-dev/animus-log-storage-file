@@ -1,0 +1,28 @@
+schema = "animus.plugin.v1"
+name = "animus-log-storage-file"
+version = "0.1.0"
+plugin_kind = "log_storage_backend"
+description = "JSONL-file log storage backend (default, preserves events.jsonl behavior)"
+
+[capabilities]
+streaming = true
+progress = false
+cancellation = false
+
+[binary]
+default = "animus-log-storage-file"
+
+[[env]]
+key = "ANIMUS_LOG_FILE_PATH"
+description = "Override the file path (default: <project_root>/.animus/logs/events.jsonl)"
+required = false
+
+[[env]]
+key = "ANIMUS_LOG_FILE_MAX_SIZE_BYTES"
+description = "Rotation threshold in bytes (default: 104857600 = 100 MiB)"
+required = false
+
+[[env]]
+key = "ANIMUS_LOG_FILE_BUFFER_LINES"
+description = "Write buffer size for batches (default: 64)"
+required = false

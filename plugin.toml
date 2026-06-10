@@ -1,6 +1,6 @@
 schema = "animus.plugin.v1"
 name = "animus-log-storage-file"
-version = "0.1.0"
+version = "0.1.1"
 plugin_kind = "log_storage_backend"
 description = "JSONL-file log storage backend (default, preserves events.jsonl behavior)"
 

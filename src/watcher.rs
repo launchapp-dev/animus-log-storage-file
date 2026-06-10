@@ -31,6 +31,10 @@ pub async fn follow(
     path: PathBuf,
     filter: LogQuery,
 ) -> Result<impl Stream<Item = Result<LogEntry, BackendError>> + Send, BackendError> {
+    // Snapshot the live-tail cursor BEFORE the initial scan: lines appended
+    // while the scan runs are then re-read by the live stream (worst case a
+    // duplicate emit) instead of being skipped entirely.
+    let initial_offset = file_size(&path).await.unwrap_or(0);
     let initial = read_matching(&path, &filter).await?;
     let compiled = CompiledFilter::compile(&filter)?;
 
@@ -57,7 +61,7 @@ pub async fn follow(
 
     let state = TailState {
         path: path.clone(),
-        offset: file_size(&path).await.unwrap_or(0),
+        offset: initial_offset,
         compiled,
         rx,
         _watcher: watcher,

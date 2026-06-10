@@ -20,13 +20,17 @@ use crate::{reader, watcher, writer};
 /// JSONL-file backed implementation of the log storage protocol.
 pub struct FileLogStorageBackend {
     config: FileLogConfig,
+    write_lock: tokio::sync::Mutex<()>,
 }
 
 impl FileLogStorageBackend {
     /// Construct a backend from the supplied configuration. Does not touch
     /// the filesystem — directory creation happens lazily on first write.
     pub fn new(config: FileLogConfig) -> Self {
-        Self { config }
+        Self {
+            config,
+            write_lock: tokio::sync::Mutex::new(()),
+        }
     }
 
     /// Borrow the active configuration.
@@ -55,6 +59,7 @@ impl LogStorageBackend for FileLogStorageBackend {
     }
 
     async fn store(&self, entries: Vec<LogEntry>) -> Result<(), BackendError> {
+        let _guard = self.write_lock.lock().await;
         writer::append_batch(&self.config, &entries).await
     }
 
